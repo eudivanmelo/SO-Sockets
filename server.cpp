@@ -8,7 +8,7 @@
 #include <unistd.h>
 #include <cstring>
 
-#define PORT 8080
+#define PORT 8081
 #define MAX_CLIENTS 10
 #define BUFFER_SIZE 1024
 
@@ -20,7 +20,8 @@ void broadcast_message(const std::string &message, int sender_socket)
     {
         if (client != sender_socket)
         {
-            send(client, message.c_str(), message.length(), 0);
+            std::string new_message = std::to_string(sender_socket) + ": " + message;
+            send(client, new_message.c_str(), new_message.length(), 0);
         }
     }
 }
