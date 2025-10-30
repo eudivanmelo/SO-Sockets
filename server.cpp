@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <algorithm>
 #include <thread>
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -13,23 +14,29 @@
 
 std::vector<int> clients;
 
-void broadcast_message(const std::string& message, int sender_socket) {
-    for (int client : clients) {
-        if (client != sender_socket) {
+void broadcast_message(const std::string &message, int sender_socket)
+{
+    for (int client : clients)
+    {
+        if (client != sender_socket)
+        {
             send(client, message.c_str(), message.length(), 0);
         }
     }
 }
 
-void handle_client(int client_socket) {
+void handle_client(int client_socket)
+{
     char buffer[BUFFER_SIZE];
     int bytes_received;
 
-    while (true) {
+    while (true)
+    {
         memset(buffer, 0, BUFFER_SIZE);
         bytes_received = recv(client_socket, buffer, BUFFER_SIZE - 1, 0);
 
-        if (bytes_received <= 0) {
+        if (bytes_received <= 0)
+        {
             break;
         }
 
@@ -42,13 +49,15 @@ void handle_client(int client_socket) {
     close(client_socket);
 }
 
-int main() {
+int main()
+{
     int server_socket, client_socket;
     sockaddr_in server_addr, client_addr;
     socklen_t addr_len = sizeof(client_addr);
 
     server_socket = socket(AF_INET, SOCK_STREAM, 0);
-    if (server_socket == -1) {
+    if (server_socket == -1)
+    {
         std::cerr << "Falha ao criar socket" << std::endl;
         return 1;
     }
@@ -57,13 +66,15 @@ int main() {
     server_addr.sin_addr.s_addr = INADDR_ANY;
     server_addr.sin_port = htons(PORT);
 
-    if (bind(server_socket, (sockaddr*)&server_addr, sizeof(server_addr)) == -1) {
+    if (bind(server_socket, (sockaddr *)&server_addr, sizeof(server_addr)) == -1)
+    {
         std::cerr << "Falha na configuracao" << std::endl;
         close(server_socket);
         return 1;
     }
 
-    if (listen(server_socket, MAX_CLIENTS) == -1) {
+    if (listen(server_socket, MAX_CLIENTS) == -1)
+    {
         std::cerr << "Falha ao iniciar" << std::endl;
         close(server_socket);
         return 1;
@@ -72,14 +83,17 @@ int main() {
     std::cout << "Servidor iniciado na porta " << PORT << std::endl;
     std::cout << "Aguardando conexoes..." << std::endl;
 
-    while (true) {
-        client_socket = accept(server_socket, (sockaddr*)&client_addr, &addr_len);
-        if (client_socket == -1) {
+    while (true)
+    {
+        client_socket = accept(server_socket, (sockaddr *)&client_addr, &addr_len);
+        if (client_socket == -1)
+        {
             std::cerr << "Falha ao aceitar conexao" << std::endl;
             continue;
         }
 
-        if (clients.size() >= MAX_CLIENTS) {
+        if (clients.size() >= MAX_CLIENTS)
+        {
             std::string msg = "Servidor cheio. Tente novamente mais tarde.\n";
             send(client_socket, msg.c_str(), msg.length(), 0);
             close(client_socket);
