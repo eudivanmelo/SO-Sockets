@@ -55,18 +55,12 @@ int main() {
     }
 
     std::cout << "Conectado ao servidor" << std::endl;
-    std::cout << "Digite 'exit' para sair" << std::endl;
 
     std::thread receiver(receive_messages, sock);
 
     std::string message;
     while (running) {
         std::getline(std::cin, message);
-
-        if (message == "exit") {
-            running = false;
-            break;
-        }
 
         message += "\n";
         if (send(sock, message.c_str(), message.length(), 0) == -1) {
